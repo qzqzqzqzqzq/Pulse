@@ -1,0 +1,208 @@
+<style>
+#ledger .jump{font-weight:400;color:inherit;max-width:none;background:none}
+#ledger .jump:hover{color:var(--accent);text-decoration:underline}
+#viewChat{display:inline-flex;align-items:center;gap:6px;color:var(--accent);background:var(--selected);border-color:transparent}
+#viewChat[hidden]{display:none}
+#viewChat:before{content:"";width:13px;height:10px;border:1.5px solid;border-radius:5px 5px 5px 1px}
+#chat{width:min(1100px,96vw);height:calc(100dvh - 66px);max-height:none;margin:44px auto 0;padding:0;overflow:hidden;background:var(--paper);border:1px solid var(--edge);box-shadow:0 15px 65px #12143225;animation:none}
+#chat[open]{display:flex;flex-direction:column}
+#chat .topline{padding:16px 22px;border-bottom:1px solid var(--edge);gap:8px;flex-wrap:nowrap}
+#chat .topic{flex:1;min-width:0}
+#chatTitle{font-weight:650;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatInfo{font-size:12px;color:var(--weak);margin-top:5px;overflow-wrap:anywhere}
+#chat button{padding:6px 10px;border-radius:9px;flex:none}
+#chat .closeChat{font-size:21px;line-height:1;border:0;background:transparent}
+#chatFeed{overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;flex:1;scroll-behavior:auto;padding:0 3% 42px;user-select:text}
+#chatFeed .turn{max-width:970px;margin:auto;padding:30px 0;display:grid;grid-template-columns:minmax(0,1fr) 138px;gap:3%;border-bottom:1px solid var(--edge);align-items:start;content-visibility:auto;contain-intrinsic-size:auto 420px}
+#chatFeed .turn:last-child{border:none}
+#chat .talk{min-width:0;overflow-wrap:anywhere;font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:0}
+#chat .question{width:fit-content;max-width:83%;padding:11px 17px;margin:0 0 10px auto;border-radius:20px;background:var(--panel);white-space:pre-wrap}
+#chat .attach{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+#chat .attach img{max-width:140px;max-height:112px;border-radius:12px;cursor:zoom-in;border:1px solid var(--edge)}
+#chat .attach img.big{max-width:100%;max-height:70vh;cursor:zoom-out}
+#chat .work{margin:26px 0 14px;color:var(--weak);font-size:13px;background:none}
+#chat details{padding:0;margin:0}
+#chat summary{cursor:pointer;font-weight:400}
+#chat .fileChip{padding:4px 9px;border:1px solid var(--edge);border-radius:9px;font-size:12px;color:var(--weak)}
+#chat .work summary{list-style:none}
+#chat .work summary:after{content:' ›';font-size:16px}
+#chat .work[open] summary:after{content:' ⌄'}
+#chat .note{padding:5px 14px;border-left:2px solid var(--edge);white-space:pre-wrap}
+#chat .answer :is(p,li,ul,ol,pre,blockquote,h1,h2,h3,h4,h5,h6){margin:8px 0;color:inherit;font-size:inherit;line-height:inherit}
+#chat .answer :is(ul,ol){padding-left:1.6em}
+#chat .answer li{margin:3px 0}
+#chat .answer :is(h1,h2,h3){font-size:1.12em;margin-top:1.1em}
+#chat .answer code{font: .91em/1.6 Consolas,monospace;background:var(--panel);padding:2px 5px;border-radius:5px}
+#chat .answer pre{background:var(--panel);padding:14px;border-radius:12px;overflow:auto}
+#chat .answer pre code{padding:0}
+#chat .answer blockquote{padding-left:14px;border-left:3px solid var(--edge)}
+#chat .answer hr{border:0;border-top:1px solid var(--edge);margin:18px 0}
+#chat .answer .gridbox{overflow:auto}
+#chat .answer table{white-space:normal;min-width:320px;table-layout:auto}
+#chat .answer :is(th,td){position:static;text-align:left;width:auto;max-width:none;white-space:normal;background:none;color:inherit;padding:8px;border:1px solid var(--edge);font-weight:400}
+#chat .answer th{font-weight:650;background:var(--panel)}
+#chat .answer .ref{color:var(--accent)}
+#chat .stamp,#chat .quiet{color:var(--weak);font-size:12px}
+#chat .stamp{display:flex;align-items:center;gap:12px;margin-top:12px}
+#chat .stamp button{color:inherit;background:none;padding:2px;border:none;font:inherit}
+#chat .bill{position:sticky;top:12px;font-size:12px;background:var(--panel);border:1px solid transparent;border-radius:14px;padding:12px;color:var(--weak);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#chat .bill summary{list-style:none}
+#chat .bill strong{display:block;color:var(--accent);font-size:17px;margin:6px 0}
+#chat .bill summary:after{content:' ⌄'}
+#chat .bill[open] summary:after{content:' ⌃'}
+#chat .current .bill{border-color:var(--accent);background:var(--selected)}
+#chat .charges{max-height:36vh;overflow:auto}
+#chat .charge{padding:9px 0;border-top:1px solid var(--edge);line-height:1.6}
+#chat .charge b{display:block;color:var(--accent)}
+#chat .chosen{font-weight:bold;color:var(--accent)}
+#chat .empty{text-align:center;margin:15vh 10%;color:var(--weak)}
+@media(max-width:760px){
+ #chatFeed .turn{display:flex;flex-direction:column;gap:12px}
+ #chat .bill{order:-1;position:static;padding:5px 10px}
+ #chat .bill strong{display:inline;font-size:14px;margin:0 8px}
+ #chat .talk{width:100%;font-size:14px}
+ #chat .topline{padding:12px}
+ #chat .question{max-width:92%}
+}
+</style>
+<dialog id="chat" aria-labelledby="chatTitle">
+ <div class="row topline">
+  <div class="topic"><div id="chatTitle"></div><div id="chatInfo"></div></div>
+  <button id="firstRound">首轮</button><button id="lastRound">最新</button>
+  <button class="closeChat" aria-label="关闭对话" autofocus>×</button>
+ </div>
+ <div id="chatFeed" tabindex="0"></div>
+</dialog>
+<script>
+const chat=$('chat'), feed=$('chatFeed')
+let chatVersion=0
+function part(parent,tag,cls='',text=''){
+ const el=document.createElement(tag)
+ if(cls)el.className=cls
+ if(text)el.textContent=text
+ parent.append(el)
+ return el
+}
+// Render only known Markdown nodes. No raw HTML, remote images or navigable URLs.
+function markdownNodes(parent,nodes){
+ const tags={paragraph:'p',strong:'strong',emphasis:'em',strikethrough:'del',codespan:'code',
+  block_quote:'blockquote',list_item:'li',thematic_break:'hr',linebreak:'br',table_body:'tbody',table_row:'tr'}
+ for(const n of nodes){
+  const a=n.attrs||{}, t=n.type
+  let el=parent
+  if(Object.hasOwn(tags,t))el=part(parent,tags[t])
+  else if(t==='heading')el=part(parent,'h'+Math.min(6,Math.max(1,a.level)))
+  else if(t==='block_code')el=part(part(parent,'pre'),'code')
+  else if(t==='list'){el=part(parent,a.ordered?'ol':'ul');if(a.start)el.start=a.start}
+  else if(t==='table')el=part(part(parent,'div','gridbox'),'table')
+  else if(t==='table_head')el=part(part(parent,'thead'),'tr')
+  else if(t==='table_cell')el=part(parent,a.head?'th':'td')
+  else if(t==='link'||t==='image'){el=part(parent,'span','ref');el.title=a.url||''}
+  else if(t==='softbreak'){parent.append(' ');continue}
+  if(n.raw)el.append(n.raw)
+  if(n.children)markdownNodes(el,n.children)
+ }
+}
+const clockText=ms=>new Date(ms).toTimeString().slice(0,8)
+function renderRound(t,index,focus){
+ const section=part(feed,'div','turn')
+ const talk=part(section,'div','talk')
+ for(const u of t.users){
+  if(u.images.length||u.files.length){
+   const group=part(talk,'div','attach')
+   for(const file of u.files)part(group,'span','fileChip','▤ '+file)
+   for(const url of u.images){
+    if(!url){part(group,'span','quiet','图片过大，未载入');continue}
+    const img=part(group,'img')
+    img.alt='用户上传的图片';img.loading='lazy';img.src=url
+    img.tabIndex=0;img.onclick=()=>img.classList.toggle('big')
+    img.onkeydown=e=>{if(e.key==='Enter')img.click()}
+   }
+  }
+  if(u.text)part(talk,'div','question',u.text)
+ }
+ if(!t.users.length)part(talk,'div','quiet','该轮未记录用户消息')
+ const elapsed=t.duration??(t.end?t.end-t.start:null)
+ const seconds=Math.max(1,Math.round(elapsed/1000))
+ const label=elapsed==null?(t.state||'处理过程'):'用时 '+(seconds>=60?Math.floor(seconds/60)+' 分 ':'')+seconds%60+' 秒'
+ if(t.notes.length){
+  const work=part(talk,'details','work')
+  part(work,'summary','',label)
+  for(const note of t.notes)part(work,'div','note',note)
+ }else if(elapsed!=null)part(talk,'div','work',label)
+ if(t.answer)markdownNodes(part(talk,'div','answer'),t.body)
+ else part(talk,'div','quiet',t.state||'尚未记录最终回复')
+ const stamp=part(talk,'div','stamp')
+ if(t.answer){
+  const copy=part(stamp,'button','','复制回复')
+  copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(t.answer);copy.textContent='已复制'}
+   catch{copy.textContent='请手动选择复制'}
+   setTimeout(()=>copy.textContent='复制回复',1600)
+  }
+ }
+ const when=t.end||t.start
+ part(stamp,'span','',date(new Date(when))+'  '+clockText(when).slice(0,5))
+ const bill=part(section,'details','bill')
+ const summary=part(bill,'summary','','第 '+index+' 轮')
+ part(summary,'strong','',t.rows.length?'$'+sum(t.rows).v.toFixed(5):'—')
+ summary.append(t.rows.length?t.rows.length+' 次请求':'无用量记录')
+ const charges=part(bill,'div','charges')
+ for(const r of t.rows){
+  const hit=r===focus
+  const row=part(charges,'div',hit?'charge chosen':'charge',clockText(r[0]))
+  part(row,'b','','$'+price(r).toFixed(5))
+  part(row,'div','',r[1])
+  part(row,'div','',fmt(r[2]+r[4])+' Token')
+  if(hit){section.classList.add('current');bill.open=true;}
+ }
+}
+function jumpRound(el){
+ if(!el)return
+ el.scrollIntoView({block:'start'})
+ const target=el.querySelector('.chosen')
+ if(target)target.parentElement.scrollTop=target.offsetTop-target.parentElement.offsetTop
+}
+async function openChat(id,focus){
+ const version=++chatVersion
+ $('chatTitle').textContent=titles[id]
+ $('chatInfo').textContent='正在读取本机对话…'
+ feed.replaceChildren()
+ chat.showModal()
+ try{
+  const turns=await post('conversation',id)
+  if(version!==chatVersion)return
+  const all=raw.filter(r=>r[5]===id)
+  const included=new Set(data.filter(r=>r[5]===id))
+  const lookup=new Map(all.map(r=>[JSON.stringify(r),r]))
+  let count=0
+  for(const t of turns){
+   const rows=[]
+   for(const record of t.rows){
+    const key=JSON.stringify(record),r=lookup.get(key)
+    if(r){lookup.delete(key);if(included.has(r))rows.push(r)}
+   }
+   t.rows=rows
+   if(period!==3&&!rows.length)continue
+   renderRound(t,++count,focus)
+  }
+  const missing=[...lookup.values()].filter(r=>included.has(r)).length
+  const scope=['今天','近 7 天','近 30 天','全部'][period]
+  $('chatInfo').textContent=scope+' · '+count+' 轮 · '+included.size+' 次请求 · 估算 $'+sum(included).v.toFixed(5)+' · '+plan(id).name+
+   (missing?' · '+missing+' 次请求未匹配到轮次':'')
+  if(!count)part(feed,'div','empty','此范围没有可显示的对话，请切换到「全部」查看。')
+  feed.scrollTop=0
+  if(focus)jumpRound(feed.querySelector('.current'))
+ }catch(e){
+  if(version!==chatVersion)return
+  $('chatInfo').textContent='无法加载对话'
+  feed.replaceChildren()
+  part(feed,'div','empty','未能读取本机聊天记录。请确认会话日志仍可用，稍后重试。')
+ }
+}
+$('viewChat').onclick=()=>openChat(selected)
+$('firstRound').onclick=()=>feed.scrollTop=0
+$('lastRound').onclick=()=>jumpRound(feed.lastElementChild)
+chat.querySelector('.closeChat').onclick=()=>chat.close()
+chat.onclose=()=>{chatVersion++;feed.replaceChildren()}
+</script>
