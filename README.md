@@ -1,5 +1,7 @@
 # Pulse · Codex 用量与对话回放
 
+**简体中文** · [English](README.en.md) · [下载 Windows x64 版](https://github.com/qzqzqzqzqzq/Pulse/releases/download/v4.2/Pulse-v4.2.exe)
+
 在 Windows 上查看本机 Codex 用量，从项目总览一路追到**哪一轮对话花了多少钱**。Pulse 从本地日志读取记录，按你设置的费率估算费用，无需提供 API 密钥。
 
 ![Pulse 用量面板，展示项目、用量趋势、缓存命中率和请求明细](docs/dashboard.png)
@@ -18,6 +20,12 @@
 
 ## 快速启动
 
+在 Windows x64 上[下载 Pulse-v4.2.exe](https://github.com/qzqzqzqzqzq/Pulse/releases/download/v4.2/Pulse-v4.2.exe)，双击运行。需要 Microsoft Edge WebView2 Runtime，无需安装 Python。界面为简体中文。可用 PowerShell 执行 `Get-FileHash .\Pulse-v4.2.exe -Algorithm SHA256`，与[发布校验值](https://github.com/qzqzqzqzqzq/Pulse/releases/download/v4.2/SHA256SUMS.txt)核对。
+
+首次启动会索引本机日志。若 Codex 数据放在自定义目录，请在启动前设置环境变量 `CODEX_HOME`，指向包含 `sessions` 的目录。空心圆表示该对话没有可计费的用量记录。
+
+### 从源码启动
+
 需要 Windows x64、Python 3.14 和 Microsoft Edge WebView2 Runtime。仓库包含编译好的窗口外壳及其运行依赖。在 PowerShell 中运行以下命令。
 
 ```powershell
@@ -27,8 +35,6 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe Pulse.py
 ```
-
-首次启动会索引本机日志。若 Codex 数据放在自定义目录，请在启动前设置环境变量 `CODEX_HOME`，指向包含 `sessions` 的目录。空心圆表示该对话没有可计费的用量记录。
 
 ## 费用怎么算
 
@@ -63,7 +69,7 @@ Pulse 的本地服务监听 `127.0.0.1`。默认读取用户目录下的 `.codex
 
 ## 测试与打包
 
-在完成快速启动中的依赖安装后执行以下命令。构建产物位于 `dist\Pulse-v4.2.exe`。
+在完成源码启动步骤中的依赖安装后执行以下命令。构建产物位于 `dist\Pulse-v4.2.exe`。
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest -v
